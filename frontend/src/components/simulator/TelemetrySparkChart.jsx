@@ -41,11 +41,17 @@ export default function TelemetrySparkChart({ history }) {
     }
 
     if (!history || history.length < 2) {
-      ctx.fillStyle = 'rgba(148, 163, 184, 0.6)'
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.65)'
       ctx.font = "10px 'JetBrains Mono', monospace"
       ctx.textAlign = 'center'
       ctx.textBaseline = 'middle'
-      ctx.fillText('Streaming session telemetry...', padL + plotW / 2, padT + plotH / 2)
+      ctx.fillText(
+        history?.length === 1
+          ? 'Run 1 more session to plot trend'
+          : 'Start a session to record QBER',
+        padL + plotW / 2,
+        padT + plotH / 2
+      )
       return
     }
 

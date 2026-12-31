@@ -1,8 +1,8 @@
 /**
  * Deterministic pixel-rounded topology layout for a 100%-zoom standard browser.
- * Keeps the quantum network compact (~1/3 footprint) in the center-left stage,
- * leaving the top-center for the heading, bottom-left for the half-size legend,
- * and the right column for [Alert Message] above [User Dashboard].
+ * Upper line: Quantum Fiber (Alice → [Eve] → Bob)
+ * Middle line: Classical Channel (Alice ↔ Bob: Compare Bases • Sifted Key • QBER)
+ * Bottom-right of stage (under Bob ONLY): ML APPLICATION (receives 83-feature vector from Bob)
  */
 export function computeTopologyLayout(vw, vh, eveBlend = 0) {
   const rightReserved = vw >= 900 ? 360 : 20
@@ -11,15 +11,15 @@ export function computeTopologyLayout(vw, vh, eveBlend = 0) {
   const stageW = stageRight - stageLeft
   const cx = Math.round(stageLeft + stageW * 0.5)
 
-  const topReserved = 82
-  const stageH = Math.max(420, vh - topReserved - 24)
-  const trunkY = Math.round(topReserved + stageH * 0.34)
+  const topReserved = 78
+  const stageH = Math.max(460, vh - topReserved - 20)
+  const trunkY = Math.round(topReserved + stageH * 0.35)
 
-  const spreadX = Math.round(Math.min(275, Math.max(205, stageW * 0.3)))
+  const spreadX = Math.round(Math.min(280, Math.max(210, stageW * 0.3)))
 
   const alice = {
-    w: 196,
-    h: 144,
+    w: 202,
+    h: 158,
     cx: cx - spreadX,
     cy: trunkY,
   }
@@ -27,30 +27,37 @@ export function computeTopologyLayout(vw, vh, eveBlend = 0) {
   alice.top = Math.round(alice.cy - alice.h / 2)
 
   const bob = {
-    w: 196,
-    h: 144,
+    w: 202,
+    h: 158,
     cx: cx + spreadX,
     cy: trunkY,
   }
   bob.left = Math.round(bob.cx - bob.w / 2)
   bob.top = Math.round(bob.cy - bob.h / 2)
 
-  const eveStandbyY = trunkY - 122
-  const eveCy = Math.round(eveStandbyY + (trunkY - eveStandbyY) * eveBlend)
+  const quantumY = Math.round(trunkY - 34)
+  const classicalY = Math.round(trunkY + 54)
+
+  const eveStandbyY = quantumY - 98
+  const eveCy = Math.round(eveStandbyY + (quantumY - eveStandbyY) * eveBlend)
   const eve = {
     w: 178,
-    h: 92,
+    h: 82,
     cx,
     cy: eveCy,
   }
   eve.left = Math.round(eve.cx - eve.w / 2)
   eve.top = Math.round(eve.cy - eve.h / 2)
 
-  const mlY = Math.round(trunkY + Math.min(188, stageH * 0.4))
+  // ML Application sits directly beneath Bob (interacts ONLY with Receiver)
+  const mlW = 274
+  const mlH = 160
+  const mlCx = Math.round(Math.min(bob.cx, stageRight - mlW / 2 - 8))
+  const mlY = Math.round(bob.top + bob.h + Math.min(112, Math.max(88, stageH * 0.16)) + mlH / 2)
   const ml = {
-    w: 262,
-    h: 140,
-    cx,
+    w: mlW,
+    h: mlH,
+    cx: mlCx,
     cy: mlY,
   }
   ml.left = Math.round(ml.cx - ml.w / 2)
@@ -59,6 +66,8 @@ export function computeTopologyLayout(vw, vh, eveBlend = 0) {
   return {
     cx,
     trunkY,
+    quantumY,
+    classicalY,
     alice,
     eve,
     bob,
